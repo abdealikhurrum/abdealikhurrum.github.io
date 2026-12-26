@@ -1,6 +1,8 @@
 /* ImposePdf — pdf-lib assembly over the pure impose-core math.
  *
  * imposePdf(srcBytes, {scheme, direction, flip, sheetsPerSignature, pdfLib}) → Promise<Uint8Array>
+ * opts.signatureMarks prints a small gray "Signature N" at the bottom left of
+ * each signature's centre spread (signatures scheme only).
  * Reads a reader-order PDF and emits printer-ready sheets (one output page per
  * printed face, in print order). All page-ordering decisions live in
  * impose-core; this file only embeds and draws.
@@ -122,6 +124,8 @@
       embedded[drawable[k]] = page;
     });
     const gray = PDFLib.rgb(0.6, 0.6, 0.6);
+    const markFont = opts.signatureMarks
+      ? await outDoc.embedFont(PDFLib.StandardFonts.Helvetica) : null;
 
     faces.forEach(function (face) {
       const sheet = outDoc.addPage([face.width, face.height]);
@@ -140,6 +144,16 @@
         });
       });
       drawGridGuides(sheet, face, opts.scheme, gray);
+      if (markFont && face.centreOf) {
+        // Inset enough to clear most printers' unprintable margin.
+        const turned = face.centreOf.rotateDeg === 180;
+        sheet.drawText("Signature " + face.centreOf.signature, {
+          x: turned ? face.width - 20 : 20,
+          y: turned ? face.height - 18 : 18,
+          size: 8, font: markFont, color: gray,
+          rotate: PDFLib.degrees(face.centreOf.rotateDeg),
+        });
+      }
     });
 
     return outDoc.save();
@@ -304,7 +318,7 @@
     if (saddle) {
       coverSteps = [
         "1. Print this file double-sided, landscape, actual size (or print the fronts and backs files in Manual mode).",
-        '2. Check every sheet: BOTH sides must show the same sheet number. If the backs show a different number, tick "Backs in reverse order" and print again.',
+        '2. Check every sheet: BOTH sides must show the same sheet number. If the backs show a different number, choose "Backs in reverse order" and print again.',
         "3. Stack the sheets in order, sheet 1 on top.",
         "4. Fold the whole stack in half where the two half-pages meet, bringing the " + behind + " half behind.",
         "5. Read the booklet: pages must run 1, 2, 3 ... " + pageCount + ", opening from the " + openEdge + " edge.",
@@ -312,7 +326,7 @@
     } else if (signatures) {
       coverSteps = [
         "1. Print this file double-sided, landscape, actual size (or print the fronts and backs files in Manual mode).",
-        '2. Check every sheet: BOTH sides must show the same sheet number. If the backs show a different number, tick "Backs in reverse order" and print again.',
+        '2. Check every sheet: BOTH sides must show the same sheet number. If the backs show a different number, choose "Backs in reverse order" and print again.',
       ].concat(sheets <= perSig ? [
         "3. Stack the " + sheets + " sheets in order, sheet 1 on top - together they are one signature.",
         "4. Fold the whole stack in half, bringing the " + behind + " half behind, so the sheets nest inside each other.",
@@ -327,7 +341,7 @@
     } else if (scheme === "quire4") {
       coverSteps = [
         "1. Print this file double-sided, landscape, actual size (or print the fronts and backs files in Manual mode).",
-        '2. Check every sheet: BOTH sides must show the same sheet number. If the backs show a different number, tick "Backs in reverse order" and print again.',
+        '2. Check every sheet: BOTH sides must show the same sheet number. If the backs show a different number, choose "Backs in reverse order" and print again.',
         "3. Fold EACH sheet in half separately, bringing the " + behind + " half behind - each folded sheet is a 4-page quire.",
         "4. Stack the folded quires in order: quire 1 (this one) on top, then the rest in number order.",
         "5. Read the booklet: pages must run 1, 2, 3 ... " + pageCount + ", opening from the " + openEdge + " edge.",
@@ -335,7 +349,7 @@
     } else if (scheme === "miniquire8") {
       coverSteps = [
         "1. Print this file double-sided, landscape, actual size (or print the fronts and backs files in Manual mode).",
-        '2. Check every sheet: BOTH sides must show the same sheet number. If the backs show a different number, tick "Backs in reverse order" and print again.',
+        '2. Check every sheet: BOTH sides must show the same sheet number. If the backs show a different number, choose "Backs in reverse order" and print again.',
         "3. Cut each sheet into 4 quarters along the two center creases (the solid lines) - a simple cross-cut.",
         "4. Stack every quarter-leaf in order across all sheets: sheet 1's 4 leaves, then sheet 2's, and so on.",
         "5. Staple along the " + behind + " edge.",

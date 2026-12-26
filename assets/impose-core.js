@@ -270,9 +270,17 @@
     }
 
     const faces = [];
-    p.sheets.forEach(function (sheet) {
+    p.sheets.forEach(function (sheet, i) {
       faces.push(buildFace(sheet.front, false));
-      if (grid.hasBack) faces.push(buildFace(sheet.back, true));
+      if (!grid.hasBack) return;
+      const back = buildFace(sheet.back, true);
+      // The innermost sheet's back is the signature's centre spread; say which
+      // signature it is, and which way up, so a mark can be printed there.
+      const next = p.sheets[i + 1];
+      if (sheet.signature && (!next || next.signature !== sheet.signature)) {
+        back.centreOf = { signature: sheet.signature, rotateDeg: flip === "long" ? 180 : 0 };
+      }
+      faces.push(back);
     });
     return faces;
   }

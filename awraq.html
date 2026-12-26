@@ -34,7 +34,9 @@
     .checkline { display: flex; gap: 8px; align-items: center; font-size: 0.95rem;
       color: var(--ink); margin: -6px 0 14px; }
     .checkline input { flex: none; }
-    .field label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 6px; }
+    #reverseline { flex-wrap: wrap; margin-top: 0; gap: 0; }
+    .field-wide { grid-column: 1 / -1; }
+    .field > label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 6px; }
     .field select {
       width: 100%; font: inherit; font-size: 0.95rem; padding: 8px 10px;
       border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink);
@@ -93,7 +95,7 @@
         </label>
 
         <div class="controls">
-          <div class="field">
+          <div class="field field-wide">
             <label for="scheme">Booklet form</label>
             <select id="scheme">
               <option value="saddle" selected>Single signature — all sheets nested, folded once</option>
@@ -159,6 +161,11 @@
           above don't apply to this form.
         </p>
 
+        <div class="checkline" id="sigmarksline" hidden>
+          <input type="checkbox" id="sigmarks">
+          <label for="sigmarks">Print the signature number in gray, bottom left of each signature’s centre pages</label>
+        </div>
+
         <div class="checkline" id="reverseline" hidden>
           <input type="checkbox" id="reverse">
           <label for="reverse">Backs in reverse order (use if your printer stacks pages face up / reversed)</label>
@@ -193,7 +200,7 @@
           <h3>Test a full booklet — folding, sheet order, and backs-first printers</h3>
           <p>The one-sheet test can’t catch a printer that pairs backs with the <em>wrong</em> fronts (backs-first stacking) — that needs at least two sheets. This downloads a two-sheet test booklet using the <strong>form, direction, and duplex settings you’ve chosen above</strong>, imposed exactly like a real document:</p>
           <ol>
-            <li>Every page says which sheet and side it must land on — if the two sides of any printed sheet show different sheet numbers, tick <strong>“Backs in reverse order”</strong> (Manual mode) and print again.</li>
+            <li>Every page says which sheet and side it must land on — if the two sides of any printed sheet show different sheet numbers, choose <strong>“Backs in reverse order”</strong> (Manual mode) and print again.</li>
             <li>The cover page carries step-by-step folding and stacking instructions for the chosen form — nested single signature, multiple signatures or independent quires — in the chosen direction.</li>
             <li>If the finished booklet reads in order from page 1 to the end, your settings are right: save them under the printer’s name above.</li>
           </ol>
@@ -206,7 +213,7 @@
             <li>Take the printed stack and put it back in the paper tray. Which way up depends on your printer — run the test sheet through these same steps first (print its page 1, reinsert, print its page 2) and check which sentence comes out upright and on the same sheet.</li>
             <li>Print the <strong>backs</strong> file.</li>
           </ol>
-          <p class="note">If your printer stacks output face up, the backs will pair with the wrong fronts — tick <strong>“Backs in reverse order”</strong> and print again. Whichever sentence read upright in your test is also the “printer flip setting” to pick above. Once it works, type a name in the Printer box and press <strong>Save</strong> — this browser will remember the settings for that printer.</p>
+          <p class="note">If your printer stacks output face up, the backs will pair with the wrong fronts — choose <strong>“Backs in reverse order”</strong> and print again. Whichever sentence read upright in your test is also the “printer flip setting” to pick above. Once it works, type a name in the Printer box and press <strong>Save</strong> — this browser will remember the settings for that printer.</p>
         </details>
 
         <div class="sheetmap" id="sheetmap">
@@ -227,8 +234,10 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-  <script src="assets/impose-core.js"></script>
-  <script src="assets/impose-pdf.js"></script>
+  <!-- Bump ?v= when these change, so browsers don't pair the new page with old scripts. -->
+  <script src="assets/impose-core.js?v=20261226"></script>
+  <script src="assets/impose-pdf.js?v=20261226"></script>
+  <script src="assets/booklet-cues.js?v=20261226"></script>
   <script>
   (function () {
     "use strict";
@@ -252,6 +261,7 @@
       return {
         scheme: document.getElementById("scheme").value,
         sheetsPerSignature: Number(document.getElementById("sigsize").value),
+        signatureMarks: document.getElementById("sigmarks").checked,
         direction: document.getElementById("direction").value,
         flip: document.getElementById("flip").value,
         duplex: document.getElementById("duplex").value,
@@ -315,6 +325,7 @@
     function syncDuplexUi() {
       document.getElementById("reverseline").hidden =
         document.getElementById("duplex").value !== "manual";
+      if (window.BookletCues) BookletCues.sync();
     }
 
     // Single-sided schemes (zinefold8) have no duplex/flip to configure —
@@ -323,6 +334,7 @@
       var scheme = document.getElementById("scheme").value;
       var withBack = Impose.hasBack(scheme);
       document.getElementById("sigsizeField").hidden = scheme !== "signatures";
+      document.getElementById("sigmarksline").hidden = scheme !== "signatures";
       document.getElementById("duplexField").hidden = !withBack;
       document.getElementById("flipField").hidden = !withBack;
       document.getElementById("printerbar").hidden = !withBack;
@@ -490,6 +502,11 @@
       });
     });
     goBtn.addEventListener("click", impose);
+    if (window.BookletCues) {
+      BookletCues.attach(document.getElementById("scheme"), "scheme");
+      BookletCues.attach(document.getElementById("flip"), "flip");
+      BookletCues.attach(document.getElementById("reverse"), "backs", "Order of the backs file");
+    }
     renderPrinters("");
     syncSchemeUi();
     syncDuplexUi();
