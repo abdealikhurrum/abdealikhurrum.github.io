@@ -498,8 +498,8 @@
       try {
         var o = opts();
         o.pdfLib = PDFLib;
-        // Two one-sheet signatures: tests the join without extra paper.
-        o.sheetsPerSignature = 1;
+        // One signature of two nested sheets: tests nesting without extra paper.
+        o.sheetsPerSignature = 2;
         var source = await ImposePdf.makeTestBooklet({
           pdfLib: PDFLib, scheme: o.scheme, direction: o.direction,
           sheetsPerSignature: o.sheetsPerSignature,

@@ -313,13 +313,17 @@
       coverSteps = [
         "1. Print this file double-sided, landscape, actual size (or print the fronts and backs files in Manual mode).",
         '2. Check every sheet: BOTH sides must show the same sheet number. If the backs show a different number, tick "Backs in reverse order" and print again.',
-        perSig === 1
-          ? "3. To save paper, each signature in this test is a single sheet. In your real booklet, nest the sheets of each signature, lowest sheet number on top."
-          : "3. Sort the sheets by signature number, up to " + perSig + " per signature, lowest sheet number on top.",
+      ].concat(sheets <= perSig ? [
+        "3. Stack the " + sheets + " sheets in order, sheet 1 on top - together they are one signature.",
+        "4. Fold the whole stack in half, bringing the " + behind + " half behind, so the sheets nest inside each other.",
+        "5. A longer booklet repeats this for each signature: stack the folded signatures in order, signature 1 on top, and join them along the spine.",
+      ] : [
+        "3. Sort the sheets by signature number, up to " + perSig + " per signature, lowest sheet number on top.",
         "4. Fold EACH signature in half as one stack, bringing the " + behind + " half behind.",
         "5. Stack the folded signatures in order, signature 1 on top. Sew or staple each through its fold, then join them along the spine.",
+      ]).concat([
         "6. Read the booklet: pages must run 1, 2, 3 ... " + pageCount + ", opening from the " + openEdge + " edge.",
-      ];
+      ]);
     } else if (scheme === "quire4") {
       coverSteps = [
         "1. Print this file double-sided, landscape, actual size (or print the fronts and backs files in Manual mode).",
