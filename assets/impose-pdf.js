@@ -112,16 +112,21 @@
     );
 
     const outDoc = await PDFLib.PDFDocument.create();
-    const embedded = await outDoc.embedPdf(
-      srcDoc,
-      Array.from({ length: pageCount }, function (_, i) { return i; })
-    );
+    // pdf-lib can't embed a page with no Contents (a completely empty page),
+    // so those are skipped and their slots left blank.
+    const drawable = srcDoc.getPageIndices().filter(function (i) {
+      return !!srcDoc.getPage(i).node.Contents();
+    });
+    const embedded = {}; // source page index → embedded page
+    (await outDoc.embedPdf(srcDoc, drawable)).forEach(function (page, k) {
+      embedded[drawable[k]] = page;
+    });
     const gray = PDFLib.rgb(0.6, 0.6, 0.6);
 
     faces.forEach(function (face) {
       const sheet = outDoc.addPage([face.width, face.height]);
       face.slots.forEach(function (slot) {
-        if (slot.page === null) return; // padding blank
+        if (slot.page === null || !embedded[slot.page - 1]) return; // padding or empty page
         // Without paperSize, slots have no width/height (native source size).
         const w = slot.width || size.width;
         const h = slot.height || size.height;
