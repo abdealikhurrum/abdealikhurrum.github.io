@@ -1,6 +1,6 @@
 /* ImposePdf — pdf-lib assembly over the pure impose-core math.
  *
- * imposePdf(srcBytes, {scheme, direction, flip, pdfLib}) → Promise<Uint8Array>
+ * imposePdf(srcBytes, {scheme, direction, flip, sheetsPerSignature, pdfLib}) → Promise<Uint8Array>
  * Reads a reader-order PDF and emits printer-ready sheets (one output page per
  * printed face, in print order). All page-ordering decisions live in
  * impose-core; this file only embeds and draws.
@@ -100,6 +100,7 @@
       Impose.facePlacements({
         pageCount: pageCount,
         scheme: opts.scheme,
+        sheetsPerSignature: opts.sheetsPerSignature,
         direction: opts.direction,
         flip: opts.flip,
         srcWidth: size.width,
@@ -194,9 +195,9 @@
     return doc.save();
   }
 
-  const PAGES_PER_SHEET = { saddle: 4, quire4: 4, miniquire8: 8, zinefold8: 8 };
+  const PAGES_PER_SHEET = { saddle: 4, signatures: 4, quire4: 4, miniquire8: 8, zinefold8: 8 };
   const SCHEME_LABEL = {
-    saddle: "single signature", quire4: "4-side quires",
+    saddle: "single signature", signatures: "multiple signatures", quire4: "4-side quires",
     miniquire8: "mini-quire (cut & staple)", zinefold8: "zine fold (single sheet)",
   };
   /* Multi-sheet test booklet, in READER order — impose it like any real
@@ -208,8 +209,12 @@
     const PDFLib = opts.pdfLib ||
       (typeof globalThis !== "undefined" ? globalThis.PDFLib : null);
     if (!PDFLib) throw new Error("pdfLib is required (pass opts.pdfLib)");
-    const sheets = opts.sheets || 3;
     const scheme = opts.scheme;
+    const signatures = scheme === "signatures";
+    const perSig = opts.sheetsPerSignature;
+    // One full signature plus a one-sheet one: the smallest booklet that tests
+    // both the nesting and the join between signatures.
+    const sheets = opts.sheets || (signatures ? perSig + 1 : 3);
     const pagesPerSheet = PAGES_PER_SHEET[scheme];
     if (!pagesPerSheet) {
       throw new Error("scheme must be one of: " + Object.keys(PAGES_PER_SHEET).join(", "));
@@ -232,7 +237,10 @@
     const withBack = Impose.hasBack(scheme);
 
     // Where each reader page physically lands (validates scheme/direction too).
-    const p = Impose.plan({ pageCount: pageCount, scheme: scheme, direction: opts.direction });
+    const p = Impose.plan({
+      pageCount: pageCount, scheme: scheme, direction: opts.direction,
+      sheetsPerSignature: perSig,
+    });
     const location = {};
     p.sheets.forEach(function (sheet, s) {
       [["front", sheet.front], ["back", sheet.back]].forEach(function (pair) {
@@ -241,7 +249,7 @@
         if (!entries) return; // zinefold8 has no back
         entries.forEach(function (e) {
           const n = e && typeof e === "object" ? e.page : e;
-          location[n] = { sheet: s + 1, side: side };
+          location[n] = { sheet: s + 1, side: side, signature: sheet.signature };
         });
       });
     });
@@ -296,6 +304,15 @@
         "4. Fold the whole stack in half where the two half-pages meet, bringing the " + behind + " half behind.",
         "5. Read the booklet: pages must run 1, 2, 3 ... " + pageCount + ", opening from the " + openEdge + " edge.",
       ];
+    } else if (signatures) {
+      coverSteps = [
+        "1. Print this file double-sided, landscape, actual size (or print the fronts and backs files in Manual mode).",
+        '2. Check every sheet: BOTH sides must show the same sheet number. If the backs show a different number, tick "Backs in reverse order" and print again.',
+        "3. Sort the sheets by signature number, up to " + perSig + " per signature, lowest sheet number on top.",
+        "4. Fold EACH signature in half as one stack, bringing the " + behind + " half behind.",
+        "5. Stack the folded signatures in order, signature 1 on top. Sew or staple each through its fold, then join them along the spine.",
+        "6. Read the booklet: pages must run 1, 2, 3 ... " + pageCount + ", opening from the " + openEdge + " edge.",
+      ];
     } else if (scheme === "quire4") {
       coverSteps = [
         "1. Print this file double-sided, landscape, actual size (or print the fronts and backs files in Manual mode).",
@@ -336,7 +353,8 @@
       centered(page, String(n), numberY, numberSize, bold);
       let infoY = numberY - infoSize * lineGap * 1.4;
       infoY = centeredBlock(page, "page " + n + " of " + pageCount, infoY, infoSize, font);
-      infoY = centeredBlock(page, "printed on sheet " + loc.sheet + " - " + loc.side, infoY, infoSize, bold);
+      infoY = centeredBlock(page, (signatures ? "signature " + loc.signature + " - " : "printed on ") +
+        "sheet " + loc.sheet + " - " + loc.side, infoY, infoSize, bold);
 
       // Bottom notes flow directly below the info block (rather than
       // anchoring to the bottom margin), so pages without cover steps don't
@@ -355,7 +373,19 @@
         bottomY = centeredBlock(page, "Centre of the booklet - the fold/staple line runs here.",
           bottomY, noteSize, bold);
       }
-      if (!saddle && withBack && n > 1 && n % pagesPerSheet === 1) {
+      if (signatures) {
+        const start = (loc.signature - 1) * perSig * pagesPerSheet;
+        const half = Math.min(perSig * pagesPerSheet, pageCount - start) / 2;
+        if (n === start + half || n === start + half + 1) {
+          bottomY = centeredBlock(page, "Centre of signature " + loc.signature +
+            " - the fold/sewing line runs here.", bottomY, noteSize, bold);
+        }
+        if (n > 1 && n === start + 1) {
+          bottomY = centeredBlock(page, "First page of signature " + loc.signature +
+            " - it must follow page " + (n - 1) + ".", bottomY, noteSize, bold);
+        }
+      }
+      if (!saddle && !signatures && withBack && n > 1 && n % pagesPerSheet === 1) {
         bottomY = centeredBlock(page, "First leaf of sheet " + ((n - 1) / pagesPerSheet + 1) +
           " - it must follow page " + (n - 1) + ".", bottomY, noteSize, bold);
       }

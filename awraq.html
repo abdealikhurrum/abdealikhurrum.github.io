@@ -4,12 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Awraq Booklet Maker — Abdeali Khurrum</title>
-  <meta name="description" content="Turn a reader-order PDF into a print-ready right-to-left booklet: single-signature saddle fold, independent 4-side quires, or a mini-booklet from a single sheet (cut-&-staple or no-staple zine fold). Runs entirely in your browser.">
+  <meta name="description" content="Turn a reader-order PDF into a print-ready right-to-left booklet: single-signature saddle fold, multiple signatures of any size, independent 4-side quires, or a mini-booklet from a single sheet (cut-&-staple or no-staple zine fold). Runs entirely in your browser.">
   <link rel="stylesheet" href="styles.css">
   <style>
     /* Page-local styles for the booklet tool. Shared chrome comes from styles.css. */
+    /* Author display rules (flex, inline-block) would otherwise beat [hidden]. */
+    [hidden] { display: none !important; }
     .drop {
-      border: 2px dashed var(--line); border-radius: var(--radius); background: var(--surface);
+      display: block; border: 2px dashed var(--line); border-radius: var(--radius); background: var(--surface);
       padding: 28px 20px; text-align: center; color: var(--muted); cursor: pointer;
       transition: border-color .15s ease, background .15s ease;
     }
@@ -20,7 +22,6 @@
     .controls { display: grid; gap: 14px; margin: 18px 0; grid-template-columns: 1fr; }
     @media (min-width: 700px) { .controls { grid-template-columns: 1fr 1fr; } }
 
-    .printerbar[hidden] { display: none; }
     .printerbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
       border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
       padding: 12px 14px; margin: 0 0 18px; }
@@ -51,6 +52,7 @@
     .sheetmap table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
     .sheetmap th, .sheetmap td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); }
     .sheetmap tr:last-child td { border-bottom: none; }
+    .sheetmap .sigrow th { background: var(--bg, #fff); color: var(--muted); font-weight: 600; }
     .sheetmap .blank { color: var(--muted); }
 
     details.guide { border: 1px solid var(--line); border-radius: var(--radius);
@@ -95,9 +97,24 @@
             <label for="scheme">Booklet form</label>
             <select id="scheme">
               <option value="saddle" selected>Single signature — all sheets nested, folded once</option>
+              <option value="signatures">Multiple signatures — you choose the sheets in each</option>
               <option value="quire4">4-side quires — each sheet folds on its own</option>
               <option value="miniquire8">Mini-quire — cut into quarters &amp; staple (8 pages/sheet)</option>
               <option value="zinefold8">Zine fold — no staples, one sheet (8 pages, single-sided)</option>
+            </select>
+          </div>
+          <div class="field" id="sigsizeField" hidden>
+            <label for="sigsize">Signature size</label>
+            <select id="sigsize">
+              <option value="2">2 sheets — 8 pages</option>
+              <option value="3">3 sheets — 12 pages</option>
+              <option value="4" selected>4 sheets — 16 pages</option>
+              <option value="5">5 sheets — 20 pages</option>
+              <option value="6">6 sheets — 24 pages</option>
+              <option value="7">7 sheets — 28 pages</option>
+              <option value="8">8 sheets — 32 pages</option>
+              <option value="9">9 sheets — 36 pages</option>
+              <option value="10">10 sheets — 40 pages</option>
             </select>
           </div>
           <div class="field">
@@ -174,11 +191,11 @@
           <button class="btn" id="testsheet" type="button">Download printer test sheet</button>
 
           <h3>Test a full booklet — folding, sheet order, and backs-first printers</h3>
-          <p>The one-sheet test can’t catch a printer that pairs backs with the <em>wrong</em> fronts (backs-first stacking) — that needs several sheets. This downloads a 12-page test booklet using the <strong>form, direction, and duplex settings you’ve chosen above</strong>, imposed exactly like a real document:</p>
+          <p>The one-sheet test can’t catch a printer that pairs backs with the <em>wrong</em> fronts (backs-first stacking) — that needs several sheets. This downloads a short test booklet using the <strong>form, direction, and duplex settings you’ve chosen above</strong>, imposed exactly like a real document:</p>
           <ol>
             <li>Every page says which sheet and side it must land on — if the two sides of any printed sheet show different sheet numbers, tick <strong>“Backs in reverse order”</strong> (Manual mode) and print again.</li>
-            <li>The cover page carries step-by-step folding and stacking instructions for the chosen form — nested single signature or independent quires — in the chosen direction.</li>
-            <li>If the finished booklet reads 1 to 12 in order, your settings are right: save them under the printer’s name above.</li>
+            <li>The cover page carries step-by-step folding and stacking instructions for the chosen form — nested single signature, multiple signatures or independent quires — in the chosen direction.</li>
+            <li>If the finished booklet reads in order from page 1 to the end, your settings are right: save them under the printer’s name above.</li>
           </ol>
           <button class="btn" id="testbooklet" type="button">Download test booklet</button>
 
@@ -234,6 +251,7 @@
     function opts() {
       return {
         scheme: document.getElementById("scheme").value,
+        sheetsPerSignature: Number(document.getElementById("sigsize").value),
         direction: document.getElementById("direction").value,
         flip: document.getElementById("flip").value,
         duplex: document.getElementById("duplex").value,
@@ -304,6 +322,7 @@
     function syncSchemeUi() {
       var scheme = document.getElementById("scheme").value;
       var withBack = Impose.hasBack(scheme);
+      document.getElementById("sigsizeField").hidden = scheme !== "signatures";
       document.getElementById("duplexField").hidden = !withBack;
       document.getElementById("flipField").hidden = !withBack;
       document.getElementById("printerbar").hidden = !withBack;
@@ -354,15 +373,31 @@
     function renderPlan() {
       if (!pageCount) { sheetmap.classList.remove("show"); return; }
       var o = opts();
-      var p = Impose.plan({ pageCount: pageCount, scheme: o.scheme, direction: o.direction });
+      var p = Impose.plan({ pageCount: pageCount, scheme: o.scheme, direction: o.direction,
+        sheetsPerSignature: o.sheetsPerSignature });
+      var sigCount = p.sheets[p.sheets.length - 1].signature || 0;
+      var lastSig = p.sheets.length - (sigCount - 1) * o.sheetsPerSignature;
+      var sigNote = !sigCount ? "" : " in " + sigCount + " signature" + (sigCount === 1 ? "" : "s") +
+        (sigCount > 1 && lastSig < o.sheetsPerSignature ?
+          " (the last has " + lastSig + " sheet" + (lastSig === 1 ? "" : "s") + ")" : "");
       var blankNote = p.blanks.length ? " (+" + p.blanks.length + " blank to fill the fold)" : "";
       setStatus(pageCount + " pages → " + p.sheets.length + " sheet" +
-        (p.sheets.length === 1 ? "" : "s") + ", " + p.paddedCount + " sides" + blankNote + ".");
+        (p.sheets.length === 1 ? "" : "s") + sigNote + ", " + p.paddedCount + " sides" + blankNote + ".");
       var header = document.getElementById("sheetheader");
       header.children[1].textContent = Impose.hasBack(o.scheme) ? "Front" : "Panels (single-sided)";
       header.children[2].hidden = !Impose.hasBack(o.scheme);
       sheetrows.innerHTML = "";
       p.sheets.forEach(function (s, i) {
+        if (s.signature && i % o.sheetsPerSignature === 0) {
+          var sigRow = document.createElement("tr");
+          var sigCell = document.createElement("th");
+          sigRow.className = "sigrow";
+          sigCell.colSpan = 3;
+          sigCell.textContent = "Signature " + s.signature + " — pages " + (i * 4 + 1) + "–" +
+            Math.min((i + o.sheetsPerSignature) * 4, pageCount);
+          sigRow.appendChild(sigCell);
+          sheetrows.appendChild(sigRow);
+        }
         var tr = document.createElement("tr");
         var cells = [String(i + 1), sideLabel(s.front)];
         if (Impose.hasBack(o.scheme)) cells.push(sideLabel(s.back));
@@ -447,7 +482,7 @@
         if (ev === "drop" && e.dataTransfer.files.length) loadFile(e.dataTransfer.files[0]);
       });
     });
-    ["scheme", "direction", "flip", "duplex"].forEach(function (id) {
+    ["scheme", "sigsize", "direction", "flip", "duplex"].forEach(function (id) {
       document.getElementById(id).addEventListener("change", function () {
         syncSchemeUi();
         syncDuplexUi();
@@ -464,7 +499,8 @@
         var o = opts();
         o.pdfLib = PDFLib;
         var source = await ImposePdf.makeTestBooklet({
-          pdfLib: PDFLib, scheme: o.scheme, direction: o.direction, sheets: 3,
+          pdfLib: PDFLib, scheme: o.scheme, direction: o.direction,
+          sheetsPerSignature: o.sheetsPerSignature,
         });
         if (o.duplex === "manual") {
           download(await ImposePdf.imposePdf(source, Object.assign({}, o, { faces: "fronts", reverse: false })),

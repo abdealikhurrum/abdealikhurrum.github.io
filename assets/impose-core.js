@@ -1,7 +1,11 @@
 /* Impose — pure page-ordering math for booklet imposition.
  *
- * Turns a reader-order page count into physical sheets. Four schemes:
+ * Turns a reader-order page count into physical sheets. Five schemes:
  *   saddle     — single signature: all sheets nested and folded together
+ *                (1 fold, 4 pages/sheet: 2 pages/side, side by side)
+ *   signatures — several nested signatures of opts.sheetsPerSignature sheets
+ *                each (4 sheets = 16 pages), folded separately and gathered in
+ *                order; the last signature is shorter if pages run out
  *                (1 fold, 4 pages/sheet: 2 pages/side, side by side)
  *   quire4     — each sheet folds independently into its own 4-side quire
  *                (1 fold, 4 pages/sheet: 2 pages/side, side by side)
@@ -26,7 +30,7 @@
 }(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  const SCHEMES = ["saddle", "quire4", "miniquire8", "zinefold8"];
+  const SCHEMES = ["saddle", "signatures", "quire4", "miniquire8", "zinefold8"];
 
   // Target sheet sizes, landscape orientation (width > height), in points.
   // These are what actually gets fed into the printer — source content is
@@ -43,6 +47,7 @@
   // hasBack:false means the scheme prints one side only (no duplex).
   const GRID = {
     saddle: { rows: 1, cols: 2, hasBack: true },
+    signatures: { rows: 1, cols: 2, hasBack: true },
     quire4: { rows: 1, cols: 2, hasBack: true },
     miniquire8: { rows: 2, cols: 2, hasBack: true },
     zinefold8: { rows: 2, cols: 4, hasBack: false },
@@ -128,6 +133,12 @@
     if (scheme === "miniquire8") return planMiniQuire8(pageCount, direction);
     if (scheme === "zinefold8") return planZineFold8(pageCount, direction);
 
+    const sheetsPerSignature = opts.sheetsPerSignature;
+    if (scheme === "signatures" &&
+        (!Number.isInteger(sheetsPerSignature) || sheetsPerSignature < 1)) {
+      throw new Error("sheetsPerSignature must be a positive integer");
+    }
+
     const paddedCount = Math.ceil(pageCount / 4) * 4;
     const blanks = [];
     for (let n = pageCount + 1; n <= paddedCount; n++) blanks.push(n);
@@ -141,6 +152,14 @@
         const P = paddedCount;
         front = [1 + 2 * s, P - 2 * s];
         back = [P - 1 - 2 * s, 2 + 2 * s];
+      } else if (scheme === "signatures") {
+        // A saddle fold within each signature, offset by the pages before it.
+        const sig = Math.floor(s / sheetsPerSignature);
+        const k = s % sheetsPerSignature;
+        const b = sig * sheetsPerSignature * 4;
+        const P = Math.min(sheetsPerSignature * 4, paddedCount - b);
+        front = [b + 1 + 2 * k, b + P - 2 * k];
+        back = [b + P - 1 - 2 * k, b + 2 + 2 * k];
       } else {
         const b = 4 * s;
         front = [b + 1, b + 4];
@@ -150,7 +169,9 @@
         front.reverse();
         back.reverse();
       }
-      sheets.push({ front: front, back: back });
+      const sheet = { front: front, back: back };
+      if (scheme === "signatures") sheet.signature = Math.floor(s / sheetsPerSignature) + 1;
+      sheets.push(sheet);
     }
 
     return { paddedCount: paddedCount, blanks: blanks, sheets: sheets };
