@@ -191,7 +191,7 @@
           <button class="btn" id="testsheet" type="button">Download printer test sheet</button>
 
           <h3>Test a full booklet — folding, sheet order, and backs-first printers</h3>
-          <p>The one-sheet test can’t catch a printer that pairs backs with the <em>wrong</em> fronts (backs-first stacking) — that needs several sheets. This downloads a short test booklet using the <strong>form, direction, and duplex settings you’ve chosen above</strong>, imposed exactly like a real document:</p>
+          <p>The one-sheet test can’t catch a printer that pairs backs with the <em>wrong</em> fronts (backs-first stacking) — that needs at least two sheets. This downloads a two-sheet test booklet using the <strong>form, direction, and duplex settings you’ve chosen above</strong>, imposed exactly like a real document:</p>
           <ol>
             <li>Every page says which sheet and side it must land on — if the two sides of any printed sheet show different sheet numbers, tick <strong>“Backs in reverse order”</strong> (Manual mode) and print again.</li>
             <li>The cover page carries step-by-step folding and stacking instructions for the chosen form — nested single signature, multiple signatures or independent quires — in the chosen direction.</li>
@@ -498,6 +498,8 @@
       try {
         var o = opts();
         o.pdfLib = PDFLib;
+        // Two one-sheet signatures: tests the join without extra paper.
+        o.sheetsPerSignature = 1;
         var source = await ImposePdf.makeTestBooklet({
           pdfLib: PDFLib, scheme: o.scheme, direction: o.direction,
           sheetsPerSignature: o.sheetsPerSignature,

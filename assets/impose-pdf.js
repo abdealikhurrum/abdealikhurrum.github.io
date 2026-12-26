@@ -217,9 +217,9 @@
     const scheme = opts.scheme;
     const signatures = scheme === "signatures";
     const perSig = opts.sheetsPerSignature;
-    // One full signature plus a one-sheet one: the smallest booklet that tests
-    // both the nesting and the join between signatures.
-    const sheets = opts.sheets || (signatures ? perSig + 1 : 3);
+    // Two sheets are the fewest that expose a printer pairing backs with the
+    // wrong fronts.
+    const sheets = opts.sheets || 2;
     const pagesPerSheet = PAGES_PER_SHEET[scheme];
     if (!pagesPerSheet) {
       throw new Error("scheme must be one of: " + Object.keys(PAGES_PER_SHEET).join(", "));
@@ -313,7 +313,9 @@
       coverSteps = [
         "1. Print this file double-sided, landscape, actual size (or print the fronts and backs files in Manual mode).",
         '2. Check every sheet: BOTH sides must show the same sheet number. If the backs show a different number, tick "Backs in reverse order" and print again.',
-        "3. Sort the sheets by signature number, up to " + perSig + " per signature, lowest sheet number on top.",
+        perSig === 1
+          ? "3. To save paper, each signature in this test is a single sheet. In your real booklet, nest the sheets of each signature, lowest sheet number on top."
+          : "3. Sort the sheets by signature number, up to " + perSig + " per signature, lowest sheet number on top.",
         "4. Fold EACH signature in half as one stack, bringing the " + behind + " half behind.",
         "5. Stack the folded signatures in order, signature 1 on top. Sew or staple each through its fold, then join them along the spine.",
         "6. Read the booklet: pages must run 1, 2, 3 ... " + pageCount + ", opening from the " + openEdge + " edge.",
@@ -323,7 +325,7 @@
         "1. Print this file double-sided, landscape, actual size (or print the fronts and backs files in Manual mode).",
         '2. Check every sheet: BOTH sides must show the same sheet number. If the backs show a different number, tick "Backs in reverse order" and print again.',
         "3. Fold EACH sheet in half separately, bringing the " + behind + " half behind - each folded sheet is a 4-page quire.",
-        "4. Stack the folded quires in order: quire 1 (this one) on top, then quire 2, quire 3.",
+        "4. Stack the folded quires in order: quire 1 (this one) on top, then the rest in number order.",
         "5. Read the booklet: pages must run 1, 2, 3 ... " + pageCount + ", opening from the " + openEdge + " edge.",
       ];
     } else if (scheme === "miniquire8") {
