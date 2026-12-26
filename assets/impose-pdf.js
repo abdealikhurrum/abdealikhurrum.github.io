@@ -424,8 +424,27 @@
     return doc.save();
   }
 
+  const PAPER_CODE = { a4: "A4", letter: "Letter", a5: "A5", halfLetter: "Half" };
+  const MAX_BASE = 60; // characters kept of the document's own name
+  /* Short download name that hints at the settings, e.g.
+   * "book-sig4-rtl-A4-long-1fronts.pdf" (4-sheet signatures, flip on long
+   * edge). Settings that don't affect the file are left out, and a long base
+   * name is cut so the hints survive file-name limits. opts.faces is
+   * "fronts", "backs" or absent. */
+  function fileName(base, opts) {
+    const parts = [Array.from(base).slice(0, MAX_BASE).join("").trim(), {
+      saddle: "single", signatures: "sig" + opts.sheetsPerSignature,
+      quire4: "quires", miniquire8: "mini", zinefold8: "zine",
+    }[opts.scheme], opts.direction, PAPER_CODE[opts.paperSize]];
+    if (Impose.hasBack(opts.scheme)) parts.push(opts.flip);
+    if (opts.faces === "fronts") parts.push("1fronts");
+    if (opts.faces === "backs") parts.push("2backs" + (opts.reverse ? "-rev" : ""));
+    return parts.filter(Boolean).join("-") + ".pdf";
+  }
+
   return {
     imposePdf: imposePdf,
+    fileName: fileName,
     makeTestSheet: makeTestSheet,
     makeTestBooklet: makeTestBooklet,
   };

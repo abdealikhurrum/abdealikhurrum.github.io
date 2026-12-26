@@ -235,9 +235,9 @@
 
   <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <!-- Bump ?v= when these change, so browsers don't pair the new page with old scripts. -->
-  <script src="assets/impose-core.js?v=20261226"></script>
-  <script src="assets/impose-pdf.js?v=20261226"></script>
-  <script src="assets/booklet-cues.js?v=20261226"></script>
+  <script src="assets/impose-core.js?v=20261226b"></script>
+  <script src="assets/impose-pdf.js?v=20261226b"></script>
+  <script src="assets/booklet-cues.js?v=20261226b"></script>
   <script>
   (function () {
     "use strict";
@@ -466,15 +466,15 @@
         if (o.duplex === "manual") {
           var fronts = await ImposePdf.imposePdf(srcBytes, Object.assign({}, o, { faces: "fronts", reverse: false }));
           var backs = await ImposePdf.imposePdf(srcBytes, Object.assign({}, o, { faces: "backs" }));
-          download(fronts, srcName + "-booklet-1-fronts.pdf");
+          download(fronts, ImposePdf.fileName(srcName, Object.assign({}, o, { faces: "fronts" })));
           await sleep(500);
-          download(backs, srcName + "-booklet-2-backs.pdf");
+          download(backs, ImposePdf.fileName(srcName, Object.assign({}, o, { faces: "backs" })));
           renderPlan();
           setStatus(statusEl.textContent + " Two files downloaded: print the fronts file, reinsert the stack, then print the backs file." +
             (o.reverse ? " Backs are in reverse order." : ""));
         } else {
           var out = await ImposePdf.imposePdf(srcBytes, o);
-          download(out, srcName + "-booklet.pdf");
+          download(out, ImposePdf.fileName(srcName, o));
           renderPlan();
           setStatus(statusEl.textContent + " Booklet PDF downloaded.");
         }
@@ -523,12 +523,12 @@
         });
         if (o.duplex === "manual") {
           download(await ImposePdf.imposePdf(source, Object.assign({}, o, { faces: "fronts", reverse: false })),
-            "booklet-test-1-fronts.pdf");
+            ImposePdf.fileName("test", Object.assign({}, o, { faces: "fronts" })));
           await sleep(500);
           download(await ImposePdf.imposePdf(source, Object.assign({}, o, { faces: "backs" })),
-            "booklet-test-2-backs.pdf");
+            ImposePdf.fileName("test", Object.assign({}, o, { faces: "backs" })));
         } else {
-          download(await ImposePdf.imposePdf(source, o), "booklet-test.pdf");
+          download(await ImposePdf.imposePdf(source, o), ImposePdf.fileName("test", o));
         }
       } catch (e) {
         console.error(e);
