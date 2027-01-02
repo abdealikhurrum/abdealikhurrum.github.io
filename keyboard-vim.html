@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lisān ud-Daʿwat in Vim — Abdeali Khurrum</title>
-  <meta name="description" content="A Lisān ud-Daʿwat keymap for Vim and gVim.">
+  <meta name="description" content="A Lisān ud-Daʿwat keymap for Vim, gVim and Neovim.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -24,7 +24,7 @@
       <div class="page-head">
         <p class="eyebrow">LigaCheh Keyboard · Vim</p>
         <h1>Lisān ud-Daʿwat in Vim</h1>
-        <p class="tagline">A keymap for Vim and gVim.</p>
+        <p class="tagline">A keymap for Vim, gVim and Neovim.</p>
       </div>
 
       <section>
@@ -34,15 +34,20 @@
       <section>
         <h2>Install</h2>
         <ul>
-          <li>Download the keymap into <code>~/.vim/keymap/</code>, or <code>vimfiles\keymap\</code> in your user folder on Windows. Create the folder if it is not there, and keep the file name.</li>
-          <li>Add these lines to your <code>vimrc</code>:</li>
+          <li>Download the keymap into the folder for your editor. Create the folder if it is not there, and keep the file name.
+            <ul>
+              <li>Vim and gVim: <code>~/.vim/keymap/</code>, or <code>vimfiles\keymap\</code> in your user folder on Windows</li>
+              <li>Neovim: <code>~/.config/nvim/keymap/</code>, or <code>AppData\Local\nvim\keymap\</code> in your user folder on Windows</li>
+            </ul>
+          </li>
+          <li>Add these lines to your <code>vimrc</code>, or to <code>init.vim</code> for Neovim. The Vim that comes with macOS <a href="#macos">needs a different line</a>.</li>
         </ul>
         <pre><code>set encoding=utf-8
 set keymap=lisanuddawat
 set iminsert=0 imsearch=-1</code></pre>
         <ul>
           <li>In Insert mode, press <kbd>Ctrl</kbd> + <kbd>^</kbd> (<kbd>Ctrl</kbd> + <kbd>6</kbd> on most keyboards) to turn it on or off.</li>
-          <li>Keep your computer’s own keyboard set to English while you use it.</li>
+          <li>Keep your computer’s own keyboard set to English. If an LSD or Urdu keyboard is selected there, its letters skip the keymap, and the comma key may give a plain comma instead of و.</li>
         </ul>
         <div class="btn-row">
           <a class="btn" href="assets/keyboard/lisanuddawat_utf-8.vim" download>Download the keymap</a>
@@ -50,9 +55,31 @@ set iminsert=0 imsearch=-1</code></pre>
       </section>
 
       <section>
+        <h2 id="macos">The Vim that comes with macOS</h2>
+        <p>macOS’s own Vim, <code>/usr/bin/vim</code>, is built without keymap support, so <code>set keymap=lisanuddawat</code> does nothing and shows no error. Put the file in <code>~/.vim/keymap/</code> and add this to <code>~/.vimrc</code> instead:</p>
+        <pre><code>nnoremap &lt;F2&gt; :runtime keymap/lisanuddawat_utf-8.vim&lt;CR&gt;</code></pre>
+        <p>Press <kbd>F2</kbd> in Normal mode, once for each file you open, then start typing. Some Mac keyboards need <kbd>Fn</kbd> + <kbd>F2</kbd>.</p>
+        <p class="note">Do not use <code>:runtime</code> in Neovim or in a Vim with keymap support. It loads the letters but leaves them off.</p>
+      </section>
+
+      <section>
         <h2>Right-to-left text</h2>
         <p>In gVim, run <code>:set rightleft</code> in a window to write from the right. In a terminal that handles right-to-left text itself, use <code>:set termbidi</code> instead.</p>
-        <p class="note">gVim does not yet join these letters to their neighbours: ٹ ڈ ڑ ں ھ ہ ے. The text you save is still correct and joins normally in other programs.</p>
+      </section>
+
+      <section>
+        <h2 id="patched">Patched Vim and gVim for Windows</h2>
+        <p>The standard Vim does not join ٹ ڈ ڑ ں ھ ہ ے to their neighbours, and gVim on Windows can draw some right-to-left text in the wrong order. The text you save is correct either way. This build of Vim and gVim fixes both, and has the keymap already set up.</p>
+        <div class="btn-row">
+          <span class="btn soon">Windows download coming soon</span>
+          <a class="btn secondary" href="assets/keyboard/vim-lisanuddawat.patch" download>Source patch</a>
+        </div>
+        <ul>
+          <li>Unzip it anywhere and open <code>gvim.exe</code>. It does not need installing and leaves any Vim you already have in place.</li>
+          <li>If you already have a <code>vimrc</code>, it is used instead of the one in the download, so add the lines above to it.</li>
+          <li>On Mac and Linux, apply the patch to the Vim 9.2.1659 source and build it with <code>--with-features=huge</code>.</li>
+        </ul>
+        <p class="note">This is an unofficial, modified Vim. Please report problems with it to <a href="contact.html">me</a>, not to the Vim project.</p>
       </section>
 
       <section>
@@ -78,8 +105,23 @@ set iminsert=0 imsearch=-1</code></pre>
       </section>
 
       <section>
+        <h2>Diacritics</h2>
+        <p>Press backslash, then a key, for the input method’s Caps Lock layer. These are the common ones:</p>
+        <table class="keys">
+          <tr><th>Keys</th><th>Types</th></tr>
+          <tr><td><kbd>\q</kbd></td><td><span class="ar">◌َ</span> zabar</td></tr>
+          <tr><td><kbd>\a</kbd></td><td><span class="ar">◌ِ</span> zer</td></tr>
+          <tr><td><kbd>\e</kbd></td><td><span class="ar">◌ُ</span> pesh</td></tr>
+          <tr><td><kbd>\z</kbd></td><td><span class="ar">◌ّ</span> shadda</td></tr>
+          <tr><td><kbd>\x</kbd></td><td><span class="ar">◌ْ</span> sukun</td></tr>
+          <tr><td><kbd>\t</kbd></td><td><span class="ar">◌ٰ</span> kharo zabar</td></tr>
+        </table>
+        <p>Two backslashes type one backslash.</p>
+      </section>
+
+      <section>
         <h2>Key layout</h2>
-        <p>The keymap covers these two layers. The Caps Lock and AltGr layers are not included.</p>
+        <p>The keymap covers these two layers, plus the Caps Lock diacritics through backslash. The AltGr layer is not included.</p>
         <div class="layouts">
           <figure>
             <a href="assets/keyboard/layouts/lsd-normal-layer.png"><img src="assets/keyboard/layouts/lsd-normal-layer.png" alt="LSD (PC) normal layer: the letter on each key" loading="lazy"></a>

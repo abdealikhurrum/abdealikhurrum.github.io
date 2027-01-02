@@ -1,0 +1,200 @@
+diff --git a/src/arabic.c b/src/arabic.c
+index bd339f4..577734a 100644
+--- a/src/arabic.c
++++ b/src/arabic.c
+@@ -82,12 +82,19 @@
+ #define a_HAMZA_ABOVE			0x0654
+ #define a_HAMZA_BELOW			0x0655
+ 
++#define a_TTEH				0x0679
+ #define a_PEH				0x067e
+ #define a_TCHEH				0x0686
++#define a_DDAL				0x0688
++#define a_RREH				0x0691
+ #define a_JEH				0x0698
+ #define a_FKAF				0x06a9
+ #define a_GAF				0x06af
++#define a_NOON_GHUNNA			0x06ba
++#define a_HEH_DOACHASHMEE		0x06be
++#define a_HEH_GOAL			0x06c1
+ #define a_FYEH				0x06cc
++#define a_YEH_BARREE			0x06d2
+ 
+ #define a_s_LAM_ALEF_MADDA_ABOVE	0xfef5
+ #define a_f_LAM_ALEF_MADDA_ABOVE	0xfef6
+@@ -153,12 +160,19 @@ static struct achar {
+     {a_MADDA_ABOVE, 0, 0, 0, 0},
+     {a_HAMZA_ABOVE, 0, 0, 0, 0},
+     {a_HAMZA_BELOW, 0, 0, 0, 0},
++    {a_TTEH, 0xfb66, 0xfb68, 0xfb69, 0xfb67},
+     {a_PEH, 0xfb56, 0xfb58, 0xfb59, 0xfb57},
+     {a_TCHEH, 0xfb7a, 0xfb7c, 0xfb7d, 0xfb7b},
++    {a_DDAL, 0xfb88, 0, 0, 0xfb89},
++    {a_RREH, 0xfb8c, 0, 0, 0xfb8d},
+     {a_JEH, 0xfb8a, 0, 0, 0xfb8b},
+     {a_FKAF, 0xfb8e, 0xfb90, 0xfb91, 0xfb8f},
+     {a_GAF, 0xfb92, 0xfb94, 0xfb95, 0xfb93},
++    {a_NOON_GHUNNA, 0xfb9e, 0, 0, 0xfb9f},
++    {a_HEH_DOACHASHMEE, 0xfbaa, 0xfbac, 0xfbad, 0xfbab},
++    {a_HEH_GOAL, 0xfba6, 0xfba8, 0xfba9, 0xfba7},
+     {a_FYEH, 0xfbfc, 0xfbfe, 0xfbff, 0xfbfd},
++    {a_YEH_BARREE, 0xfbae, 0, 0, 0xfbaf},
+ };
+ 
+ #define a_BYTE_ORDER_MARK		0xfeff
+diff --git a/src/testdir/test_arabic.vim b/src/testdir/test_arabic.vim
+index 8758e98..09b1580 100644
+--- a/src/testdir/test_arabic.vim
++++ b/src/testdir/test_arabic.vim
+@@ -150,6 +150,14 @@ let s:a_MADDA_ABOVE = "\u0653"
+ let s:a_HAMZA_ABOVE = "\u0654"
+ let s:a_HAMZA_BELOW = "\u0655"
+ 
++let s:a_TTEH = "\u0679"
++let s:a_DDAL = "\u0688"
++let s:a_RREH = "\u0691"
++let s:a_NOON_GHUNNA = "\u06ba"
++let s:a_HEH_DOACHASHMEE = "\u06be"
++let s:a_HEH_GOAL = "\u06c1"
++let s:a_YEH_BARREE = "\u06d2"
++
+ let s:a_ZERO = "\u0660"
+ let s:a_ONE = "\u0661"
+ let s:a_TWO = "\u0662"
+@@ -166,6 +174,27 @@ let s:a_THOUSANDS = "\u066c"
+ let s:a_STAR = "\u066d"
+ let s:a_MINI_ALEF = "\u0670"
+ 
++let s:a_s_TTEH = "\ufb66"
++let s:a_f_TTEH = "\ufb67"
++let s:a_i_TTEH = "\ufb68"
++let s:a_m_TTEH = "\ufb69"
++let s:a_s_DDAL = "\ufb88"
++let s:a_f_DDAL = "\ufb89"
++let s:a_s_RREH = "\ufb8c"
++let s:a_f_RREH = "\ufb8d"
++let s:a_s_NOON_GHUNNA = "\ufb9e"
++let s:a_f_NOON_GHUNNA = "\ufb9f"
++let s:a_s_HEH_DOACHASHMEE = "\ufbaa"
++let s:a_f_HEH_DOACHASHMEE = "\ufbab"
++let s:a_i_HEH_DOACHASHMEE = "\ufbac"
++let s:a_m_HEH_DOACHASHMEE = "\ufbad"
++let s:a_s_HEH_GOAL = "\ufba6"
++let s:a_f_HEH_GOAL = "\ufba7"
++let s:a_i_HEH_GOAL = "\ufba8"
++let s:a_m_HEH_GOAL = "\ufba9"
++let s:a_s_YEH_BARREE = "\ufbae"
++let s:a_f_YEH_BARREE = "\ufbaf"
++
+ let s:a_s_FATHATAN = "\ufe70"
+ let s:a_m_TATWEEL_FATHATAN = "\ufe71"
+ let s:a_s_DAMMATAN = "\ufe72"
+@@ -354,6 +383,13 @@ func Test_shape_initial()
+ 	\ [s:a_NOON, s:a_f_GHAIN, s:a_i_NOON],
+ 	\ [s:a_HEH, s:a_f_GHAIN, s:a_i_HEH],
+ 	\ [s:a_YEH, s:a_f_GHAIN, s:a_i_YEH],
++	\ [s:a_TTEH, s:a_f_GHAIN, s:a_i_TTEH],
++	\ [s:a_DDAL, s:a_s_GHAIN, s:a_s_DDAL],
++	\ [s:a_RREH, s:a_s_GHAIN, s:a_s_RREH],
++	\ [s:a_NOON_GHUNNA, s:a_s_GHAIN, s:a_s_NOON_GHUNNA],
++	\ [s:a_HEH_DOACHASHMEE, s:a_f_GHAIN, s:a_i_HEH_DOACHASHMEE],
++	\ [s:a_HEH_GOAL, s:a_f_GHAIN, s:a_i_HEH_GOAL],
++	\ [s:a_YEH_BARREE, s:a_s_GHAIN, s:a_s_YEH_BARREE],
+ 	\ ]
+     call setline(1, s:a_GHAIN . pair[0] . ' ')
+     call assert_equal([pair[1] . pair[2] . ' '], ScreenLines(1, 3))
+@@ -406,6 +442,13 @@ func Test_shape_isolated()
+ 	\ [s:a_NOON, s:a_s_NOON],
+ 	\ [s:a_HEH, s:a_s_HEH],
+ 	\ [s:a_YEH, s:a_s_YEH],
++	\ [s:a_TTEH, s:a_s_TTEH],
++	\ [s:a_DDAL, s:a_s_DDAL],
++	\ [s:a_RREH, s:a_s_RREH],
++	\ [s:a_NOON_GHUNNA, s:a_s_NOON_GHUNNA],
++	\ [s:a_HEH_DOACHASHMEE, s:a_s_HEH_DOACHASHMEE],
++	\ [s:a_HEH_GOAL, s:a_s_HEH_GOAL],
++	\ [s:a_YEH_BARREE, s:a_s_YEH_BARREE],
+ 	\ ]
+     call setline(1, ' ' . pair[0] . ' ')
+     call assert_equal([' ' . pair[1] . ' '], ScreenLines(1, 3))
+@@ -459,6 +502,13 @@ func Test_shape_iso_to_medial()
+ 	\[s:a_WAW, s:a_s_GHAIN, s:a_f_WAW, s:a_i_BEH],
+ 	\[s:a_ALEF_MAKSURA, s:a_s_GHAIN, s:a_f_ALEF_MAKSURA, s:a_i_BEH],
+ 	\[s:a_YEH, s:a_f_GHAIN, s:a_m_YEH, s:a_i_BEH],
++	\[s:a_TTEH, s:a_f_GHAIN, s:a_m_TTEH, s:a_i_BEH],
++	\[s:a_DDAL, s:a_s_GHAIN, s:a_f_DDAL, s:a_i_BEH],
++	\[s:a_RREH, s:a_s_GHAIN, s:a_f_RREH, s:a_i_BEH],
++	\[s:a_NOON_GHUNNA, s:a_s_GHAIN, s:a_f_NOON_GHUNNA, s:a_i_BEH],
++	\[s:a_HEH_DOACHASHMEE, s:a_f_GHAIN, s:a_m_HEH_DOACHASHMEE, s:a_i_BEH],
++	\[s:a_HEH_GOAL, s:a_f_GHAIN, s:a_m_HEH_GOAL, s:a_i_BEH],
++	\[s:a_YEH_BARREE, s:a_s_GHAIN, s:a_f_YEH_BARREE, s:a_i_BEH],
+ 	\ ]
+     call setline(1, s:a_GHAIN . pair[0] . s:a_BEH)
+     call assert_equal([pair[1] . pair[2] . pair[3]], ScreenLines(1, 3))
+@@ -511,6 +561,13 @@ func Test_shape_final()
+ 	\[s:a_WAW, s:a_f_WAW, s:a_i_BEH],
+ 	\[s:a_ALEF_MAKSURA, s:a_f_ALEF_MAKSURA, s:a_i_BEH],
+ 	\[s:a_YEH, s:a_f_YEH, s:a_i_BEH],
++	\[s:a_TTEH, s:a_f_TTEH, s:a_i_BEH],
++	\[s:a_DDAL, s:a_f_DDAL, s:a_i_BEH],
++	\[s:a_RREH, s:a_f_RREH, s:a_i_BEH],
++	\[s:a_NOON_GHUNNA, s:a_f_NOON_GHUNNA, s:a_i_BEH],
++	\[s:a_HEH_DOACHASHMEE, s:a_f_HEH_DOACHASHMEE, s:a_i_BEH],
++	\[s:a_HEH_GOAL, s:a_f_HEH_GOAL, s:a_i_BEH],
++	\[s:a_YEH_BARREE, s:a_f_YEH_BARREE, s:a_i_BEH],
+ 	\ ]
+     call setline(1, ' ' . pair[0] . s:a_BEH)
+     call assert_equal([' ' . pair[1] . pair[2]], ScreenLines(1, 3))
+@@ -560,6 +617,19 @@ func Test_shape_combination_isolated()
+   bwipe!
+ endfunc
+ 
++" Test shaping a word with HEH DOACHASHMEE and YEH BARREE in 'rightleft' mode
++func Test_shape_word_rightleft()
++  new
++  set arabicshape rightleft
++
++  call setline(1, s:a_MEEM .. s:a_JEEM .. s:a_HEH_DOACHASHMEE .. s:a_YEH_BARREE)
++  call assert_match('^ *' .. s:a_f_YEH_BARREE .. s:a_m_HEH_DOACHASHMEE
++        \ .. s:a_m_JEEM .. s:a_i_MEEM .. '$', ScreenLines(1, &columns)[0])
++
++  set arabicshape& rightleft&
++  bwipe!
++endfunc
++
+ " Test for entering arabic character in a search command
+ func Test_arabic_chars_in_search_cmd()
+   new
+diff --git a/src/gui_w32.c b/src/gui_w32.c
+index bb57296..e53ab74 100644
+--- a/src/gui_w32.c
++++ b/src/gui_w32.c
+@@ -6934,6 +6934,28 @@ gui_mch_draw_string(
+ 		    foptions, pcliprect, unicodepdy);
+ 	}
+ 	else
++#endif
++#ifdef FEAT_RIGHTLEFT
++	// Windows reorders a string that contains a right-to-left character,
++	// but Vim has already put the text in display order.  Draw one cell at
++	// a time, like RevOut() does, so that there is nothing to reorder.
++	if (curwin->w_p_rl && unicodepdy != NULL)
++	{
++	    int		x = TEXT_X(col);
++	    int		end;
++
++	    for (i = 0; i < wlen; i = end)
++	    {
++		// Composing characters and the second half of a surrogate pair
++		// have zero width, keep them with the character before them.
++		for (end = i + 1; end < wlen && unicodepdy[end] == 0; ++end)
++		    ;
++		ExtTextOutW(s_hdc, x, TEXT_Y(row), foptions, pcliprect,
++			       unicodebuf + i, end - i, unicodepdy + i);
++		x += unicodepdy[i];
++	    }
++	}
++	else
+ #endif
+ 	    ExtTextOutW(s_hdc, TEXT_X(col), TEXT_Y(row),
+ 		    foptions, pcliprect, unicodebuf, wlen, unicodepdy);
