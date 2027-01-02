@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lisān ud-Daʿwat in Vim — Abdeali Khurrum</title>
+  <meta name="description" content="A Lisān ud-Daʿwat keymap for Vim and gVim.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="index.html">Abdeali Khurrum</a>
+      <nav class="site-nav">
+        <a href="index.html">Projects</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="page-head">
+        <p class="eyebrow">LigaCheh Keyboard · Vim</p>
+        <h1>Lisān ud-Daʿwat in Vim</h1>
+        <p class="tagline">A keymap for Vim and gVim.</p>
+      </div>
+
+      <section>
+        <p>A Vim keymap with the same letter layout as the LigaCheh input methods. Vim applies it only while you are typing text, so commands such as <kbd>j</kbd>, <kbd>k</kbd> and <kbd>:</kbd> keep working without switching keyboards. It has no text prediction.</p>
+      </section>
+
+      <section>
+        <h2>Install</h2>
+        <ul>
+          <li>Download the keymap into <code>~/.vim/keymap/</code>, or <code>vimfiles\keymap\</code> in your user folder on Windows. Create the folder if it is not there, and keep the file name.</li>
+          <li>Add these lines to your <code>vimrc</code>:</li>
+        </ul>
+        <pre><code>set encoding=utf-8
+set keymap=lisanuddawat
+set iminsert=0 imsearch=-1</code></pre>
+        <ul>
+          <li>In Insert mode, press <kbd>Ctrl</kbd> + <kbd>^</kbd> (<kbd>Ctrl</kbd> + <kbd>6</kbd> on most keyboards) to turn it on or off.</li>
+          <li>Keep your computer’s own keyboard set to English while you use it.</li>
+        </ul>
+        <div class="btn-row">
+          <a class="btn" href="assets/keyboard/lisanuddawat_utf-8.vim" download>Download the keymap</a>
+        </div>
+      </section>
+
+      <section>
+        <h2>Right-to-left text</h2>
+        <p>In gVim, run <code>:set rightleft</code> in a window to write from the right. In a terminal that handles right-to-left text itself, use <code>:set termbidi</code> instead.</p>
+        <p class="note">gVim does not yet join these letters to their neighbours: ٹ ڈ ڑ ں ھ ہ ے. The text you save is still correct and joins normally in other programs.</p>
+      </section>
+
+      <section>
+        <h2>Double presses</h2>
+        <p>Press the key twice quickly. After one press Vim waits a moment to see whether a second follows; <code>:set timeoutlen=350</code> makes that shorter.</p>
+        <table class="keys">
+          <tr><th>Keys</th><th>Types</th></tr>
+          <tr><td><kbd>qq</kbd></td><td class="ar">ٹ</td></tr>
+          <tr><td><kbd>ee</kbd></td><td class="ar">پ</td></tr>
+          <tr><td><kbd>ii</kbd></td><td class="ar">ھ</td></tr>
+          <tr><td><kbd>pp</kbd></td><td class="ar">چ</td></tr>
+          <tr><td><kbd>[[</kbd></td><td class="ar">چھے</td></tr>
+          <tr><td><kbd>]]</kbd></td><td class="ar">ڈ</td></tr>
+          <tr><td><kbd>ss</kbd></td><td class="ar">ے</td></tr>
+          <tr><td><kbd>dd</kbd></td><td class="ar">ئ</td></tr>
+          <tr><td><kbd>hh</kbd></td><td class="ar">اٰ</td></tr>
+          <tr><td><kbd>;;</kbd></td><td class="ar">گ</td></tr>
+          <tr><td><kbd>''</kbd></td><td><span class="ar">ں</span> noon ghunna</td></tr>
+          <tr><td><kbd>vv</kbd></td><td class="ar">ڑ</td></tr>
+          <tr><td><kbd>mm</kbd></td><td class="ar">ۃ</td></tr>
+          <tr><td><kbd>//</kbd></td><td class="ar">ہ</td></tr>
+        </table>
+      </section>
+
+      <section>
+        <h2>Key layout</h2>
+        <p>The keymap covers these two layers. The Caps Lock and AltGr layers are not included.</p>
+        <div class="layouts">
+          <figure>
+            <a href="assets/keyboard/layouts/lsd-normal-layer.png"><img src="assets/keyboard/layouts/lsd-normal-layer.png" alt="LSD (PC) normal layer: the letter on each key" loading="lazy"></a>
+            <figcaption>Normal — no modifier.</figcaption>
+          </figure>
+          <figure>
+            <a href="assets/keyboard/layouts/lsd-shift-layer.png"><img src="assets/keyboard/layouts/lsd-shift-layer.png" alt="LSD (PC) Shift layer, with the optional Shift+P heh goal and Shift+B kharo zabar keys turned on" loading="lazy"></a>
+            <figcaption>Shift ⇧ — shown with ⇧P as heh goal and ⇧B as kharo zabar. In this keymap ⇧P types چھے and ⇧B types a colon.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <p class="note">On Windows you can also use the <a href="keyboard-windows.html">LigaCheh input method</a> in gVim, which adds text prediction. Use version 2.2.2 or later; in older versions Esc, Enter and Backspace may not reach gVim.</p>
+
+      <a class="back" href="keyboard.html">← LigaCheh Keyboard</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© 2026 Abdeali Khurrum · <a href="privacy.html">Privacy</a> · <a href="contact.html">Contact</a></p>
+    </div>
+  </footer>
+</body>
+</html>

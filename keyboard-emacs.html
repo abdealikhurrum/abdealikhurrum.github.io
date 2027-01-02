@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lisān ud-Daʿwat in Emacs — Abdeali Khurrum</title>
+  <meta name="description" content="A Lisān ud-Daʿwat input method for GNU Emacs.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="wordmark" href="index.html">Abdeali Khurrum</a>
+      <nav class="site-nav">
+        <a href="index.html">Projects</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="contact.html">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="page-head">
+        <p class="eyebrow">LigaCheh Keyboard · Emacs</p>
+        <h1>Lisān ud-Daʿwat in Emacs</h1>
+        <p class="tagline">An input method for GNU Emacs.</p>
+      </div>
+
+      <section>
+        <p>An Emacs input method that keeps the standard Arabic keyboard layout and adds the extra Lisān ud-Daʿwat letters, mostly as double presses. It works inside Emacs on any system. It has no text prediction, and its layout differs from the LigaCheh keyboard’s in places.</p>
+      </section>
+
+      <section>
+        <h2>Install</h2>
+        <pre><code>git clone https://github.com/abdealikhurrum/lsd-ime-emacs ~/.emacs.d/lisp/lsd-ime-emacs</code></pre>
+        <p>Add this to your init file, then restart Emacs:</p>
+        <pre><code>(add-to-list 'load-path "~/.emacs.d/lisp/lsd-ime-emacs")
+(require 'lisanuddawat)
+(setq default-input-method "arabic-lsd")</code></pre>
+        <p>Press <kbd>C-\</kbd> to turn it on or off.</p>
+        <div class="btn-row">
+          <a class="btn secondary" href="https://github.com/abdealikhurrum/lsd-ime-emacs">Source on GitHub</a>
+        </div>
+      </section>
+
+      <section>
+        <h2>Added letters</h2>
+        <table class="keys">
+          <tr><th>Keys</th><th>Types</th></tr>
+          <tr><td><kbd>qq</kbd></td><td class="ar">ٹ</td></tr>
+          <tr><td><kbd>ee</kbd></td><td class="ar">پ</td></tr>
+          <tr><td><kbd>pp</kbd></td><td class="ar">چ</td></tr>
+          <tr><td><kbd>ss</kbd></td><td class="ar">ے</td></tr>
+          <tr><td><kbd>;;</kbd></td><td class="ar">گ</td></tr>
+          <tr><td><kbd>''</kbd></td><td><span class="ar">ں</span> noon ghunna</td></tr>
+          <tr><td><kbd>//</kbd></td><td class="ar">ہ</td></tr>
+          <tr><td><kbd>]R</kbd></td><td class="ar">ڈ</td></tr>
+          <tr><td><kbd>vR</kbd></td><td class="ar">ڑ</td></tr>
+          <tr><td><kbd>I</kbd></td><td class="ar">ھ</td></tr>
+          <tr><td><kbd>P</kbd></td><td class="ar">چھے</td></tr>
+        </table>
+        <p>The full list, including marks and moved symbols, is in the <a href="https://github.com/abdealikhurrum/lsd-ime-emacs#added-keys">README</a>.</p>
+        <p class="note">Free software under the GPL, version 3 or later. It is based on the Arabic input method in GNU Emacs.</p>
+      </section>
+
+      <a class="back" href="keyboard.html">← LigaCheh Keyboard</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© 2026 Abdeali Khurrum · <a href="privacy.html">Privacy</a> · <a href="contact.html">Contact</a></p>
+    </div>
+  </footer>
+</body>
+</html>
